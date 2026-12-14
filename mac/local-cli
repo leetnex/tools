@@ -1,0 +1,2 @@
+#!/bin/zsh
+exec /usr/bin/env -i HOME=/Users/welles USER=welles PATH=/Users/welles/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin ORCA_USER_DATA_PATH="/Users/welles/Library/Application Support/MacMiniSetup/ServerProfile" /Applications/Orca.app/Contents/Resources/bin/orca "$@"

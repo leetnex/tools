@@ -1,0 +1,3 @@
+#!/bin/zsh
+/usr/bin/pgrep -x BetterDisplay >/dev/null || /usr/bin/open -g /Applications/BetterDisplay.app
+exec "/Users/welles/Library/Application Support/MacMiniSetup/msi-key"

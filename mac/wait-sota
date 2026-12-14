@@ -1,0 +1,15 @@
+#!/bin/zsh
+set -eu
+vpn='Sota Connect'
+for n in {1..120}; do
+  state=$(/usr/sbin/scutil --nc status "$vpn" | /usr/bin/head -1)
+  [[ "$state" == Connected ]] && exit 0
+  if [[ "$n" == 4 ]] && ! /usr/bin/pgrep -x "$vpn" >/dev/null; then
+    /usr/bin/open -g "/Applications/Sota Connect.app" || true
+  fi
+  if [[ "$state" == Disconnected && ( "$n" == 5 || "$n" == 18 || "$n" == 60 ) ]]; then
+    /usr/sbin/scutil --nc start "$vpn" >/dev/null 2>&1 || true
+  fi
+  /bin/sleep 5
+done
+exit 69

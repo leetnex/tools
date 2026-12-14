@@ -1,0 +1,33 @@
+#!/bin/zsh
+set -eu
+umask 077
+D="$HOME/Library/Application Support/MacMiniSetup"
+ip=$(<"$D/address")
+case "$ip" in
+  127.0.0.1|192.168.<0-255>.<1-254>|10.<0-255>.<0-255>.<1-254>|172.<16-31>.<0-255>.<1-254>) ;;
+  *) exit 64 ;;
+esac
+export ORCA_USER_DATA_PATH="$D/ServerProfile" ORCA_SERVE_RUNTIME=orcad
+unset OPENAI_API_KEY CODEX_API_KEY OPENAI_BASE_URL ORCA_ENVIRONMENT ORCA_PAIRING_CODE ORCA_RUNTIME_ID ORCA_TERMINAL_HANDLE ORCA_CLI_COMMAND
+o=/Applications/Orca.app/Contents/Resources/bin/orca
+case "${1:-}" in
+ serve)
+  exec >/dev/null 2>&1
+  "$D/wait-sota" || exit 69
+  if [[ $ip != 127.0.0.1 ]]; then
+    for i in {1..120}; do
+      [[ $(/usr/sbin/ipconfig getifaddr en0) == "$ip" ]] && break
+      /bin/sleep 5
+    done
+    [[ $(/usr/sbin/ipconfig getifaddr en0) == "$ip" ]] || exit 69
+  fi
+  { /bin/date; /usr/bin/git --version; codex --version; codex login status 2>&1 | /usr/bin/grep -Fx 'Logged in using ChatGPT'; } > "$D/preflight" || exit 78
+  exec "$o" serve --bind "$ip" --port 6769 --pairing-address "$ip" --refuse-public --no-pairing --supervise ;;
+ status) exec "$o" status --json ;;
+ pair) [[ -t 1 && $ip != 127.0.0.1 ]] || exit 1
+   /usr/sbin/lsof -nP -iTCP:6769 -sTCP:LISTEN | /usr/bin/grep -Fq " $ip:6769 " || exit 1
+   exec "$o" pair --address "$ip" ;;
+ devices) exec "$o" pair devices ;;
+ revoke) [[ -n ${2:-} ]] || exit 2; exec "$o" pair revoke "$2" ;;
+ *) exit 64 ;;
+esac
