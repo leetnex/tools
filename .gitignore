@@ -1,0 +1,11 @@
+/ShitTool/
+/MSI-KVM/*.log
+/MSI-KVM/*.lnk
+/MSI-KVM/*.zip
+/MSI-KVM/*.xml
+/MSI-KVM/*.before-*
+/MSI-KVM/MSI-Mac.command
+/MSI-KVM/Mac-mini-Codex-Orca.md
+/MSI-KVM/README.txt
+__pycache__/
+.DS_Store
