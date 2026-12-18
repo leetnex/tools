@@ -3,7 +3,8 @@ from unittest.mock import patch
 import kvm
 
 class SwitchTest(unittest.TestCase):
-    def test_routes(self):
+    @patch.object(kvm, 'wake_mac')
+    def test_routes(self, wake_mac):
         for handles, source, expected in [([1],15,1),([1],19,0),([1],17,0),([1,2],15,0),([],15,0)]:
             with self.subTest(handles=handles, source=source), patch.object(kvm,'monitors',return_value=handles), patch.object(kvm,'model',return_value=True), patch.object(kvm,'read',side_effect=[source,19]), patch.object(kvm.dx,'SetVCPFeature',return_value=True) as send, patch.object(kvm.dx,'DestroyPhysicalMonitor') as close, patch.object(kvm.time,'sleep'):
                 if len(handles)==1:

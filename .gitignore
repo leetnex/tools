@@ -10,3 +10,4 @@
 __pycache__/
 .DS_Store
 /KVM/windows/*.log
+/KVM/windows/wake-m4.local

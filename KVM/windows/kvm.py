@@ -1,4 +1,6 @@
 import logging
+import os
+import subprocess
 import time
 import sys
 from pathlib import Path
@@ -26,6 +28,25 @@ def model(handle):
         raise c.WinError(c.get_last_error())
     return b'model(MAG401QR)' in buf.value
 
+def wake_mac():
+    if not (ROOT / 'wake-m4.local').is_file():
+        return
+    cli = Path(os.environ['LOCALAPPDATA']) / 'Programs/orca/resources/bin/orca.exe'
+    if not cli.is_file():
+        return
+    try:
+        subprocess.run(
+            [str(cli), 'terminal', 'create', '--environment', 'M4',
+             '--worktree', 'path:/Users/welles/Developer/OrcaSmokeTest',
+             '--title', 'KVM wake', '--command', 'exec /usr/bin/caffeinate -u -t 10',
+             '--json'],
+            creationflags=subprocess.CREATE_NO_WINDOW, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, check=True, timeout=5)
+        logging.info('Mac wake requested')
+        time.sleep(1)
+    except (OSError, subprocess.SubprocessError) as error:
+        logging.warning('Mac wake unavailable: %s', error)
+
 def switch(test=False):
     handles = monitors()
     try:
@@ -42,6 +63,7 @@ def switch(test=False):
         current = retry(lambda: read(h))
         logging.info('MAG401QR input=%d test=%s', current, test)
         if current == DP and not test:
+            wake_mac()
             if not dx.SetVCPFeature(h, 0x60, TYPE_C):
                 raise c.WinError(c.get_last_error())
             logging.info('Requested input %d', TYPE_C)
